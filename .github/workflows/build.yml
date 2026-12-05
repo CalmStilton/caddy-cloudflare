@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: write    # lets the keep-alive step re-enable this workflow
   contents: read
   packages: write
 
@@ -18,6 +19,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+
+      # GitHub disables scheduled workflows after 60 days without repo activity.
+      # Re-enabling the workflow on every run keeps the schedule alive.
+      - name: Keep schedule alive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow enable "${{ github.workflow }}" --repo "${{ github.repository }}" || true
 
       - name: Decide whether to build
         id: decide
